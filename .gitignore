@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.db
+.env
+.idea/
+venv/
+*.log
+cert.pem
+key.pem
+localhost.crt
+localhost.key

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="text-align:center;">
+    <h2>✅ AI Round 2 Completed</h2>
+    <h3>Your Average Score: {{ avg }}/10</h3>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back To Dashboard</a>
+</div>
+{% endblock %}

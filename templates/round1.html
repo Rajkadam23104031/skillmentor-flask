@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Round 1 Interview</title>
+    <style>
+        body {
+            background: #fafafa;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+        .container {
+            width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+        }
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 10px;
+            font-size: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        button {
+            margin-top: 15px;
+            padding: 12px 30px;
+            font-size: 16px;
+            background: #20bf6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0fb36a;
+        }
+        .feedback-box {
+            background: #eef6ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Round 1 – Question {{ q_no }}/{{ total }}</h2>
+    <p id="question">{{ question }}</p>
+
+    <textarea id="answer" placeholder="Type your answer here..."></textarea>
+
+    <button onclick="submitAnswer()">Submit Answer</button>
+
+    <div id="feedbackContainer"></div>
+</div>
+
+
+<script>
+function submitAnswer() {
+    let ans = document.getElementById("answer").value.trim();
+    if (!ans) {
+        alert("Please write an answer first.");
+        return;
+    }
+
+    fetch("/round1_next", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({answer: ans})
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.completed) {
+            document.body.innerHTML = `
+                <div class="container" style="text-align:center;">
+                    <h1>Round 1 Completed ✅</h1>
+                    <h2>Average Score: ${data.avg_score}/10</h2>
+                    <h2>${data.message}</h2>
+                    <br>
+                    ${data.qualified ? 
+                        `<a href="/round2/start"><button style="background:#4b7bec;">Start Round 2</button></a>` :
+                        `<a href="/dashboard"><button style="background:#eb3b5a;">Go Back</button></a>`
+                    }
+                </div>
+            `;
+            return;
+        }
+
+        document.getElementById("question").innerText = data.question;
+        document.querySelector("h2").innerText = "Round 1 – Question " + data.q_no + "/10";
+
+        document.getElementById("feedbackContainer").innerHTML = `
+            <div class="feedback-box">
+                <strong>Feedback:</strong><br>${data.feedback.replace(/\n/g,'<br>')}<br><br>
+                <b>Score:</b> ${data.score}
+            </div>
+        `;
+
+        document.getElementById("answer").value = "";
+    });
+}
+</script>
+
+</body>
+</html>

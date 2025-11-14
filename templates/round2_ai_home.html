@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>AI Coding Round</h2>
+    <p>This round contains 3 AI-generated LeetCode Hard questions.</p>
+
+    <a href="{{ url_for('start_round2_ai') }}" class="btn btn-primary">Start AI Round 2</a>
+</div>
+{% endblock %}

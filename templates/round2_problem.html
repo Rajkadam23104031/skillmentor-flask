@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .ide-container {
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+        height: 80vh;
+        margin-top: 20px;
+    }
+    .problem-box {
+        width: 45%;
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+    }
+    .editor-box {
+        width: 55%;
+        background: #1e1e1e;
+        border-radius: 10px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    #editor {
+        height: 60%;
+        width: 100%;
+        border-radius: 10px;
+    }
+    .console-box {
+        background: #000;
+        color: #00ff95;
+        padding: 15px;
+        font-family: monospace;
+        overflow-y: auto;
+        height: 35%;
+        border-top: 2px solid #444;
+    }
+    .btn-row {
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        background: #2d2d2d;
+        border-bottom: 2px solid #444;
+    }
+    .run-btn {
+        background: #00b347;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+    }
+    .submit-btn {
+        background: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+    }
+    .sample-box {
+        background: #f5f5f5;
+        padding: 10px;
+        border-radius: 8px;
+        margin-top: 8px;
+        white-space: pre-line;
+    }
+</style>
+
+<div class="ide-container">
+
+    <!-- ✅ PROBLEM DESCRIPTION (Left Panel) -->
+    <div class="problem-box">
+        <h3><b>{{ problem.title }}</b></h3>
+
+        <p style="white-space: pre-line; margin-top:10px;">
+            {{ problem.description }}
+        </p>
+
+        <h4 style="margin-top:20px;">Examples:</h4>
+        {% for ex in problem.examples %}
+        <div class="sample-box">
+            <b>Input:</b> {{ ex.input }}<br>
+            <b>Output:</b> {{ ex.output }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ✅ EDITOR + RUN/OUTPUT PANEL (Right Panel) -->
+    <div class="editor-box">
+
+        <!-- ✅ Buttons -->
+        <div class="btn-row">
+            <button class="run-btn" onclick="runCode()">Run</button>
+            <button class="submit-btn" onclick="submitCode()">Submit</button>
+        </div>
+
+        <!-- ✅ Monaco Editor -->
+        <div id="editor"></div>
+
+        <!-- ✅ Console Output -->
+        <div id="console" class="console-box">Console Output...</div>
+    </div>
+
+</div>
+
+<script>
+    let editor;
+
+    // ✅ Load Monaco Editor
+    require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' }});
+
+    require(["vs/editor/editor.main"], function () {
+        editor = monaco.editor.create(document.getElementById("editor"), {
+            value: `{{ problem.starter_code | safe }}`,
+            language: "python",
+            theme: "vs-dark",
+            fontSize: 15
+        });
+    });
+
+    // ✅ Run Code (AI preview not needed)
+    function runCode() {
+        const code = editor.getValue();
+        document.getElementById("console").innerHTML = "Running...";
+
+        fetch("{{ url_for('round2_ai_submit') }}", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: new URLSearchParams({code})
+        })
+        .then(res => {
+            window.location.href = "{{ url_for('round2_ai_question') }}";
+        });
+    }
+
+    // ✅ Submit Code (AI evaluation)
+    function submitCode() {
+        const code = editor.getValue();
+
+        document.getElementById("console").innerHTML = "Submitting & Evaluating...";
+
+        fetch("{{ url_for('round2_ai_submit') }}", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: new URLSearchParams({code})
+        })
+        .then(res => {
+            window.location.href = "{{ url_for('round2_ai_question') }}";
+        });
+    }
+</script>
+
+{% endblock %}
