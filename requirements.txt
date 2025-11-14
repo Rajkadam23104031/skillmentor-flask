@@ -5,3 +5,15 @@ requests==2.31.0
 python-dotenv==1.0.0
 Werkzeug==3.0.1
 google-generativeai==0.3.2
+Flask
+gunicorn
+PyPDF2
+python-docx
+reportlab
+authlib
+python-dotenv
+google-generativeai
+
+docx
+
+requests
